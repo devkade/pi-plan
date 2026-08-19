@@ -419,11 +419,23 @@ export default function planExtension(pi: ExtensionAPI): void {
 
 			const firstOpenStep = todoItems.find((item) => !item.completed);
 			if (firstOpenStep) {
-				pi.sendUserMessage(
-					`${EXECUTION_TRIGGER_PROMPT} Start with step ${firstOpenStep.step}: ${firstOpenStep.text}`,
+				pi.sendMessage(
+					{
+						customType: "plan-mode-execute",
+						content: `${EXECUTION_TRIGGER_PROMPT} Start with step ${firstOpenStep.step}: ${firstOpenStep.text}`,
+						display: true,
+					},
+					{ deliverAs: "followUp" },
 				);
 			} else {
-				pi.sendUserMessage(EXECUTION_TRIGGER_PROMPT);
+				pi.sendMessage(
+					{
+						customType: "plan-mode-execute",
+						content: EXECUTION_TRIGGER_PROMPT,
+						display: true,
+					},
+					{ deliverAs: "followUp" },
+				);
 			}
 			return;
 		}
@@ -431,8 +443,13 @@ export default function planExtension(pi: ExtensionAPI): void {
 		if (selection.action === "regenerate") {
 			todoItems = [];
 			setStatus(ctx);
-			pi.sendUserMessage(
-				"Regenerate the full plan from scratch. Re-check context and provide a refreshed Plan: section.",
+			pi.sendMessage(
+				{
+					customType: "plan-mode-regenerate",
+					content: "Regenerate the full plan from scratch. Re-check context and provide a refreshed Plan: section.",
+					display: true,
+				},
+				{ deliverAs: "followUp" },
 			);
 			return;
 		}
@@ -451,12 +468,22 @@ export default function planExtension(pi: ExtensionAPI): void {
 
 			const firstOpenStep = todoItems.find((item) => !item.completed);
 			if (firstOpenStep) {
-				pi.sendUserMessage(
-					`Continue planning from the proposed plan. User note: ${continueNote}. Focus on step ${firstOpenStep.step}: ${firstOpenStep.text}. Refine files, validation, and risks in read-only mode.`,
+				pi.sendMessage(
+					{
+						customType: "plan-mode-continue",
+						content: `Continue planning from the proposed plan. User note: ${continueNote}. Focus on step ${firstOpenStep.step}: ${firstOpenStep.text}. Refine files, validation, and risks in read-only mode.`,
+						display: true,
+					},
+					{ deliverAs: "followUp" },
 				);
 			} else {
-				pi.sendUserMessage(
-					`Continue planning from the proposed plan. User note: ${continueNote}. Refine implementation details without regenerating the full plan.`,
+				pi.sendMessage(
+					{
+						customType: "plan-mode-continue",
+						content: `Continue planning from the proposed plan. User note: ${continueNote}. Refine implementation details without regenerating the full plan.`,
+						display: true,
+					},
+					{ deliverAs: "followUp" },
 				);
 			}
 			return;
